@@ -1,0 +1,125 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "linux-ninja",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux-ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "x64-linux",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_STATIC": "OFF"
+      }
+    },
+    {
+      "name": "linux-ninja-static",
+      "inherits": "linux-ninja",
+      "binaryDir": "${sourceDir}/build/linux-ninja-static",
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-linux-static",
+        "BUILD_STATIC": "ON"
+      }
+    },
+    {
+      "name": "linux-make",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/linux-make",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "x64-linux",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_STATIC": "OFF"
+      }
+    },
+    {
+      "name": "linux-make-static",
+      "inherits": "linux-make",
+      "binaryDir": "${sourceDir}/build/linux-make-static",
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-linux-static",
+        "BUILD_STATIC": "ON"
+      }
+    },
+    {
+      "name": "windows-ninja",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_STATIC": "OFF"
+      }
+    },
+    {
+      "name": "windows-ninja-static",
+      "inherits": "windows-ninja",
+      "binaryDir": "${sourceDir}/build/windows-ninja-static",
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static",
+        "BUILD_STATIC": "ON",
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+      }
+    },
+    {
+      "name": "windows-make",
+      "generator": "NMake Makefiles",
+      "binaryDir": "${sourceDir}/build/windows-make",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_STATIC": "OFF"
+      }
+    },
+    {
+      "name": "windows-make-static",
+      "inherits": "windows-make",
+      "binaryDir": "${sourceDir}/build/windows-make-static",
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static",
+        "BUILD_STATIC": "ON",
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "linux-ninja",         "configurePreset": "linux-ninja" },
+    { "name": "linux-ninja-static",  "configurePreset": "linux-ninja-static" },
+    { "name": "linux-make",          "configurePreset": "linux-make" },
+    { "name": "linux-make-static",   "configurePreset": "linux-make-static" },
+    { "name": "windows-ninja",       "configurePreset": "windows-ninja" },
+    { "name": "windows-ninja-static","configurePreset": "windows-ninja-static" },
+    { "name": "windows-make",        "configurePreset": "windows-make" },
+    { "name": "windows-make-static", "configurePreset": "windows-make-static" }
+  ]
+}
