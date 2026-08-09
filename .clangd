@@ -1,3 +1,6 @@
+CompilationDatabase:
+  Path: build/windows-ninja
+
 CompileFlags:
   Add:
     - "-std=c++20"

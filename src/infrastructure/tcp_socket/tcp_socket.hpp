@@ -1,7 +1,7 @@
 #pragma once // TCP_SOCKET_H
 
 #include <memory>
-#include "../app/socket_interface.hpp"
+#include "../../app/deps/socket_interface.hpp"
 
 class TcpSocket : public ISocket{
 public:

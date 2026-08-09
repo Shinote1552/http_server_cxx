@@ -35,12 +35,12 @@ namespace {
 struct TcpSocket::Impl {
     // SOCKET это буквально UINT_PTR лол
     // INVALID_SOCKET это макс граница числа unsigned __int64 (~0)
-    SOCKET socket = INVALID_SOCKET;
-    bool listening = false;
+    SOCKET socket_ = INVALID_SOCKET;
+    bool listening_ = false;
 
     ~Impl() {
-        if (socket != INVALID_SOCKET) {
-            closesocket(socket);
+        if (socket_ != INVALID_SOCKET) {
+            closesocket(socket_);
         }
     };
 };
@@ -50,11 +50,13 @@ TcpSocket::TcpSocket() : pImpl_(std::make_unique<Impl>()) {
 
 TcpSocket::TcpSocket(uintptr_t nativeSocket)
     : pImpl_(std::make_unique<Impl>()) {
-    pImpl_->socket = static_cast<SOCKET>(nativeSocket);
+    pImpl_->socket_ = static_cast<SOCKET>(nativeSocket);
 }
 
 TcpSocket::~TcpSocket() = default;
 
+
+// Для pImpl_(unique) достаточно move, без exchange
 TcpSocket::TcpSocket(TcpSocket&& other) noexcept
     : pImpl_(std::move(other.pImpl_)) {
 }
@@ -84,10 +86,10 @@ bool TcpSocket::Listen(const std::string& address, int port) {
         return false;
     }
 
-    pImpl_->socket =
+    pImpl_->socket_ =
         socket(result->ai_family, result->ai_socktype, result->ai_protocol);
 
-    if (pImpl_->socket == INVALID_SOCKET) {
+    if (pImpl_->socket_ == INVALID_SOCKET) {
         std::cerr << "socket failed: " << WSAGetLastError() << std::endl;
         freeaddrinfo(result);
         return false;
@@ -95,12 +97,12 @@ bool TcpSocket::Listen(const std::string& address, int port) {
 
     int ok = SOCKET_ERROR;
     ok = bind(
-        pImpl_->socket, result->ai_addr, static_cast<int>(result->ai_addrlen)
+        pImpl_->socket_, result->ai_addr, static_cast<int>(result->ai_addrlen)
     );
     if (ok == SOCKET_ERROR) {
         std::cerr << "bind failed: " << WSAGetLastError() << std::endl;
-        closesocket(pImpl_->socket);
-        pImpl_->socket = INVALID_SOCKET;
+        closesocket(pImpl_->socket_);
+        pImpl_->socket_ = INVALID_SOCKET;
         freeaddrinfo(result);
         return false;
     }
@@ -109,16 +111,16 @@ bool TcpSocket::Listen(const std::string& address, int port) {
     // :: явно указывает на вызов из глоабльного пространства имен
     // это подсказка для компилятора чтобы он не думал что мы вызываем
     // рекурсивно метод нашего класса
-    ok = ::listen(pImpl_->socket, SOMAXCONN);
+    ok = ::listen(pImpl_->socket_, SOMAXCONN);
     if (ok == SOCKET_ERROR) {
         std::cerr << "listen failed: " << WSAGetLastError() << std::endl;
-        closesocket(pImpl_->socket);
-        pImpl_->socket = INVALID_SOCKET;
+        closesocket(pImpl_->socket_);
+        pImpl_->socket_ = INVALID_SOCKET;
         return false;
     }
 
     // опять таки нужен ли будет мютекс?
-    pImpl_->listening = true;
+    pImpl_->listening_ = true;
 
     // вроде в http серверах какой порт кто слушает сами сервера не выводят
     std::cout << "Listening on port " << port << std::endl;
@@ -126,7 +128,7 @@ bool TcpSocket::Listen(const std::string& address, int port) {
 }
 
 std::unique_ptr<ISocket> TcpSocket::Accept() {
-    if (!pImpl_->listening) {
+    if (!pImpl_->listening_) {
         return nullptr;
     }
 
@@ -135,41 +137,44 @@ std::unique_ptr<ISocket> TcpSocket::Accept() {
     ZeroMemory(&clientAddr, len);
 
     SOCKET clientSock = ::accept(
-        pImpl_->socket, reinterpret_cast<sockaddr*>(&clientAddr), &len
+        pImpl_->socket_, reinterpret_cast<sockaddr*>(&clientAddr), &len
     );
     if (clientSock == INVALID_SOCKET) {
         return nullptr;
     }
 
     // Создаём новый объект TcpSocket через приватный конструктор
-    return std::make_unique<TcpSocket>(
+    return std::unique_ptr<TcpSocket>(
         new TcpSocket(static_cast<uintptr_t>(clientSock))
     );
+
+    
+
 }
 
 int TcpSocket::Read(std::span<char> buffer) {
-    if (pImpl_->socket == INVALID_SOCKET) {
+    if (pImpl_->socket_ == INVALID_SOCKET) {
         return -1;
     }
 
     return recv(
-        pImpl_->socket, buffer.data(), static_cast<int>(buffer.size()), 0
+        pImpl_->socket_, buffer.data(), static_cast<int>(buffer.size()), 0
     );
 }
 
 bool TcpSocket::Write(std::span<const char> data) {
-    if (pImpl_->socket == INVALID_SOCKET) {
+    if (pImpl_->socket_ == INVALID_SOCKET) {
         return false;
     }
     int total = static_cast<int>(data.size());
-    return send(pImpl_->socket, data.data(), total, 0) == total;
+    return send(pImpl_->socket_, data.data(), total, 0) == total;
 }
 
 void TcpSocket::Close() {
-    if (pImpl_->socket != INVALID_SOCKET) {
-        closesocket(pImpl_->socket);
-        pImpl_->socket = INVALID_SOCKET;
-        pImpl_->listening =
+    if (pImpl_->socket_ != INVALID_SOCKET) {
+        closesocket(pImpl_->socket_);
+        pImpl_->socket_ = INVALID_SOCKET;
+        pImpl_->listening_ =
             false;  // будет ли так корректно работать без mutex?
     }
 }
