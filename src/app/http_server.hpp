@@ -1,8 +1,30 @@
 #pragma once // HTTP_SERVER_H
 
+#include <atomic>
 #include <memory>
-#include "./request_handler_interface.hpp"
-#include "./socket_interface.hpp"
+#include <string>
+#include "app/deps/request_handler_interface.hpp"
+#include "app/deps/socket_interface.hpp"
+
+class HttpServer {
+public:
+    HttpServer(std::unique_ptr<ISocket> listener,
+               std::unique_ptr<IRequestHandler> handler);
+    int Run();           // блокирует поток; 0 после штатного Shutdown()
+    void Shutdown();     // можно из другого потока
+
+private:
+    void HandleClient(ISocket& client);
+    std::string ReadRequestHead(ISocket& client);
+
+    std::unique_ptr<ISocket> listener_;
+    std::unique_ptr<IRequestHandler> handler_;
+    std::atomic<bool> running_{false};
+};
+
+/*
+OLD
+
 
 class HttpServer {
 public:
@@ -25,3 +47,5 @@ private:
 
     std::atomic<bool> running_{false};
 };
+
+*/

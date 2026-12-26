@@ -6,10 +6,13 @@
 #include "../../app/deps/signal_interface.hpp"
 
 
+// ВАЖНО: конструктор вызывать в main-потоке ДО создания других потоков.
+// Linux: блокирует сигналы через pthread_sigmask (наследуется всеми потоками),
+//        Wait() = sigwait без async-signal-safe-ограничений.
+// Windows: список игнорируется (CTRL_C/CTRL_BREAK/CTRL_CLOSE),
+// КОМПРОМИСС: SetConsoleCtrlHandler + Event. Один экземпляр на процесс
 class SignalWaiter : public ISignalWaiter {
     public:
-        // Принимает список сигналов (например, {SIGTERM, SIGINT}).
-        // На Windows список игнорируется (используются CTRL_C_EVENT/CTRL_BREAK_EVENT).
         explicit SignalWaiter(std::initializer_list<int> signals);
         ~SignalWaiter() override;
 

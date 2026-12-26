@@ -19,8 +19,9 @@ public:
 
     bool Listen(const std::string& address, int port) override;
     std::unique_ptr<ISocket> Accept() override;
-    int Read(std::span<char> buffer) override;
-    bool Write(std::span<const char> data) override;
+    int Read(char* buffer, std::size_t size) override;
+    bool Write(const char* data, std::size_t size) override;
+    void Interrupt() override;
     void Close() override;
 
 private:
@@ -44,8 +45,9 @@ private:
 // bool m_isListening = false;
 
 
-// Решил применить PIMPL
-explicit TcpSocket(uintptr_t nativeSocket);
+// SOCKET (Windows, UINT_PTR) и int (Linux) помещаются в uintptr_t.
+// Системные заголовки живут только в .cpp (PIMPL).
+explicit TcpSocket(std::uintptr_t nativeHandle);
 struct Impl;
 
 std::unique_ptr<Impl> pImpl_;
