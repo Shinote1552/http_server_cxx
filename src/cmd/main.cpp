@@ -1,6 +1,3 @@
-
-
-// src/cmd/main.cpp
 #include <csignal>
 #include <functional>
 #include <iostream>
