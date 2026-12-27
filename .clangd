@@ -1,0 +1,15 @@
+CompilationDatabase:
+  Path: build/windows-ninja
+
+CompileFlags:
+  Add:
+    - "-std=c++20"
+
+Diagnostics:
+  ClangTidy:
+    Add:
+      - "*"
+    Remove:
+      - modernize-use-trailing-return-type
+      - readability-magic-numbers
+      - cppcoreguidelines-avoid-magic-numbers

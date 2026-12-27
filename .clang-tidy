@@ -1,0 +1,49 @@
+# Checks: >
+#   -*,
+#   bugprone-*,
+#   performance-*,
+#   modernize-*,
+#   readability-*,
+#   cppcoreguidelines-*,
+#   -modernize-use-trailing-return-type,
+#   -readability-magic-numbers,
+#   -cppcoreguidelines-avoid-magic-numbers,
+#   -cppcoreguidelines-pro-type-vararg,
+#   -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+#   -cppcoreguidelines-owning-memory,
+#   -cppcoreguidelines-special-member-functions,
+#   -readability-identifier-length,
+#   google-*,
+#   misc-*,
+#   -misc-non-private-member-variables-in-classes,
+#   -misc-include-cleaner,
+#   cert-*,
+#   -cert-err58-cpp
+
+# WarningsAsErrors: ''
+# HeaderFilterRegex: 'src/.*\.hpp'
+# CheckOptions:
+#   - key: modernize-use-nullptr
+#     value: 1
+#   - key: readability-identifier-naming.StructCase
+#     value: CamelCase
+#   - key: readability-identifier-naming.ClassCase
+#     value: CamelCase
+#   - key: readability-identifier-naming.EnumCase
+#     value: CamelCase
+#   - key: readability-identifier-naming.EnumConstantCase
+#     value: CamelCase
+#   - key: readability-identifier-naming.FunctionCase
+#     value: camelBack
+#   - key: readability-identifier-naming.MethodCase
+#     value: camelBack
+#   - key: readability-identifier-naming.VariableCase
+#     value: camelBack
+#   - key: readability-identifier-naming.LocalVariableCase
+#     value: camelBack
+#   - key: readability-identifier-naming.GlobalConstantCase
+#     value: UPPER_CASE
+#   - key: readability-identifier-naming.StaticConstantCase
+#     value: UPPER_CASE
+#   - key: readability-identifier-naming.MacroDefinitionCase
+#     value: UPPER_CASE
